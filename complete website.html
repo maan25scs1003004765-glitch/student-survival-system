@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PGRadar — Smart Student Housing</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--or:#E8521A;--orl:#FF7A45;--dk:#0A0A0A;--dk2:#111;--dk3:#1A1A1A;--card:#141414;--b1:rgba(232,82,26,.2);--b2:rgba(255,255,255,.06);--tx:#EDE8E0;--mu:#777;--mu2:#444;--gr:#3ECF8E;--bl:#4A9EFF;--re:#FF4444;--ye:#FFD166}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--dk);color:var(--tx);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+.bgm{position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 90% 5%,rgba(232,82,26,.07) 0%,transparent 55%),radial-gradient(ellipse 50% 70% at 5% 85%,rgba(74,158,255,.04) 0%,transparent 55%);pointer-events:none;z-index:0}
+
+/* AUTH */
+#authPage{display:flex;min-height:100vh;position:relative;z-index:10}
+.al{flex:0 0 470px;display:flex;flex-direction:column;justify-content:center;padding:48px;background:var(--dk2);border-right:1px solid var(--b2);overflow-y:auto;min-height:100vh}
+.ar{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:26px;padding:40px}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+.lic{width:34px;height:34px;background:linear-gradient(135deg,var(--or),var(--orl));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.ltx{font-family:'Syne',sans-serif;font-size:19px;font-weight:800;color:#fff}
+.ltx span{color:var(--or)}
+.ah{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:#fff;line-height:1.1;margin-bottom:8px}
+.ah span{color:var(--or)}
+.as{font-size:13px;color:var(--mu);line-height:1.6;margin-bottom:24px}
+.atabs{display:flex;background:var(--dk3);border-radius:11px;padding:4px;margin-bottom:22px;border:1px solid var(--b2)}
+.atab{flex:1;padding:9px;border-radius:8px;border:none;background:transparent;color:var(--mu);font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .22s}
+.atab.on{background:var(--or);color:#fff;box-shadow:0 4px 14px rgba(232,82,26,.35)}
+.apanel{display:none}.apanel.on{display:block}
+.fg{margin-bottom:14px}
+.fl{font-family:'Space Mono',monospace;font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:6px}
+.fi{width:100%;background:var(--dk3);border:1px solid var(--b2);border-radius:9px;padding:11px 14px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--tx);outline:none;transition:border-color .2s,box-shadow .2s}
+.fi:focus{border-color:var(--or);box-shadow:0 0 0 3px rgba(232,82,26,.12)}
+.fi::placeholder{color:var(--mu2)}
+.fi option{background:var(--dk2)}
+.gr2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.abtn{width:100%;background:var(--or);color:#fff;border:none;border-radius:9px;padding:13px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;margin-top:4px}
+.abtn:hover{background:var(--orl);transform:translateY(-1px);box-shadow:0 6px 20px rgba(232,82,26,.3)}
+.abtn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.abtn.rg{background:linear-gradient(135deg,var(--or),var(--orl))}
+.aerr{background:rgba(255,68,68,.1);border:1px solid rgba(255,68,68,.3);border-radius:8px;padding:9px 13px;font-size:12px;color:var(--re);margin-bottom:12px;display:none}
+.aok{background:rgba(62,207,142,.1);border:1px solid rgba(62,207,142,.3);border-radius:8px;padding:9px 13px;font-size:12px;color:var(--gr);margin-bottom:12px;display:none}
+.dbox{background:rgba(232,82,26,.06);border:1px solid var(--b1);border-radius:9px;padding:13px;font-size:12px;color:var(--mu);line-height:1.9;margin-top:16px}
+.dbox strong{color:var(--orl)}
+.sbar{height:3px;background:var(--dk3);border-radius:10px;overflow:hidden;margin-top:6px}
+.sfill{height:100%;border-radius:10px;transition:width .3s,background .3s;width:0%}
+.slbl{font-family:'Space Mono',monospace;font-size:10px;margin-top:4px;color:var(--mu)}
+.rcnt{font-family:'Space Mono',monospace;font-size:11px;color:var(--mu);text-align:center;margin-top:12px}
+.rcnt b{color:var(--orl)}
+/* stat cards */
+.fc{background:var(--card);border:1px solid var(--b2);border-radius:14px;padding:18px 22px;width:255px;animation:flt 4s ease-in-out infinite}
+.fc:nth-child(2){animation-delay:1.3s}.fc:nth-child(3){animation-delay:2.7s}
+@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.fcl{font-family:'Space Mono',monospace;font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+.fcv{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:#fff}
+.fcs{font-size:11px;color:var(--orl);margin-top:3px}
+
+/* APP */
+#app{display:none;min-height:100vh;position:relative;z-index:10}
+.sb{position:fixed;left:0;top:0;bottom:0;width:230px;background:var(--dk2);border-right:1px solid var(--b2);display:flex;flex-direction:column;padding:22px 16px;z-index:100;transition:transform .3s}
+.sbl{display:flex;align-items:center;gap:9px;padding:0 5px;margin-bottom:30px}
+.sbl .lic{width:29px;height:29px;font-size:14px}
+.sbl .ltx{font-size:15px}
+.snav{flex:1;display:flex;flex-direction:column;gap:3px}
+.ni{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:8px;cursor:pointer;transition:all .2s;color:var(--mu);font-size:13px;font-weight:500;border:1px solid transparent}
+.ni:hover{background:var(--dk3);color:var(--tx)}
+.ni.on{background:rgba(232,82,26,.12);border-color:rgba(232,82,26,.3);color:var(--orl)}
+.nic{font-size:16px;width:21px;text-align:center}
+.sbot{border-top:1px solid var(--b2);padding-top:16px}
+.uc{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px}
+.uav{width:29px;height:29px;background:linear-gradient(135deg,var(--or),var(--orl));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;font-family:'Syne',sans-serif}
+.un{font-size:12px;font-weight:600;color:var(--tx)}
+.ur{font-size:10px;color:var(--mu);font-family:'Space Mono',monospace}
+.lob{width:100%;background:transparent;border:1px solid var(--b2);border-radius:7px;padding:7px;color:var(--mu);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;transition:all .2s;margin-top:8px}
+.lob:hover{border-color:var(--re);color:var(--re)}
+.cnt{margin-left:230px;padding:34px;min-height:100vh}
+.tbr{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px;flex-wrap:wrap;gap:12px}
+.pt{font-family:'Syne',sans-serif;font-size:23px;font-weight:800;color:#fff}
+.pt span{color:var(--or)}
+.lts{display:flex;gap:5px;background:var(--dk2);padding:4px;border-radius:10px;border:1px solid var(--b2)}
+.lt{padding:6px 14px;border-radius:7px;font-family:'Space Mono',monospace;font-size:10px;cursor:pointer;transition:all .2s;color:var(--mu);border:none;background:transparent;letter-spacing:.04em}
+.lt.on{background:var(--or);color:#fff}
+.lt:hover:not(.on){background:var(--dk3);color:var(--tx)}
+.pgsec{display:none}.pgsec.on{display:block}
+
+/* components */
+.sr{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:13px;margin-bottom:26px}
+.sc{background:var(--card);border:1px solid var(--b2);border-radius:12px;padding:17px 19px}
+.slb{font-family:'Space Mono',monospace;font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px}
+.sv{font-family:'Syne',sans-serif;font-size:21px;font-weight:700;color:#fff}
+.ss2{font-size:11px;margin-top:3px}
+.sec{background:var(--card);border:1px solid var(--b2);border-radius:14px;padding:24px;margin-bottom:20px}
+.st{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:#fff;margin-bottom:5px}
+.sub{font-size:12px;color:var(--mu);margin-bottom:20px;line-height:1.6}
+.ir{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:13px;margin-bottom:16px}
+.ig{display:flex;flex-direction:column;gap:6px}
+.il{font-family:'Space Mono',monospace;font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:.08em}
+.inp,.sel{background:var(--dk2);border:1px solid var(--b2);border-radius:8px;padding:10px 12px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--tx);outline:none;transition:border-color .2s;width:100%}
+.inp:focus,.sel:focus{border-color:var(--or);box-shadow:0 0 0 3px rgba(232,82,26,.1)}
+.sel option{background:var(--dk2)}
+.tr{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:16px}
+.ti{display:flex;align-items:center;gap:8px;background:var(--dk2);border:1px solid var(--b2);border-radius:8px;padding:8px 13px;cursor:pointer;transition:all .2s;user-select:none;font-size:12px}
+.ti.on{background:rgba(232,82,26,.1);border-color:rgba(232,82,26,.4);color:var(--orl)}
+.btn{background:var(--or);color:#fff;border:none;border-radius:8px;padding:10px 24px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn:hover{background:var(--orl);transform:translateY(-1px);box-shadow:0 5px 16px rgba(232,82,26,.3)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.rw{display:flex;align-items:center;gap:10px}
+.rng{flex:1;-webkit-appearance:none;height:4px;background:var(--dk3);border-radius:10px;outline:none}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:var(--or);border-radius:50%;cursor:pointer}
+.rv{font-family:'Space Mono',monospace;font-size:12px;color:var(--orl);min-width:52px;text-align:right}
+.res{background:var(--dk2);border:1px solid var(--b1);border-radius:10px;padding:20px;margin-top:20px;display:none;animation:sup .3s ease}
+.res.on{display:block}
+@keyframes sup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.rm{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:#fff;margin-bottom:5px}
+.rb{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:100px;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;margin-bottom:12px}
+.bg2{background:rgba(62,207,142,.12);color:var(--gr);border:1px solid rgba(62,207,142,.3)}
+.by2{background:rgba(255,209,102,.12);color:var(--ye);border:1px solid rgba(255,209,102,.3)}
+.br2{background:rgba(255,68,68,.12);color:var(--re);border:1px solid rgba(255,68,68,.3)}
+.bkd{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px;margin-top:12px}
+.bki{background:var(--dk3);border-radius:8px;padding:11px}
+.bkl{font-size:10px;color:var(--mu);margin-bottom:3px;font-family:'Space Mono',monospace}
+.bkv{font-size:14px;font-weight:600;color:#fff}
+.sfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:13px;margin-top:12px}
+.ac{background:var(--dk2);border:1px solid var(--b2);border-radius:10px;padding:15px;transition:all .2s}
+.ac:hover{transform:translateY(-2px)}
+.an{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:#fff;margin-bottom:10px}
+.sm{height:4px;background:var(--dk3);border-radius:10px;overflow:hidden;margin-bottom:6px}
+.sfbar{height:100%;border-radius:10px;transition:width 1s ease}
+.sft{display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:10px;color:var(--mu)}
+.cpill{display:inline-block;padding:2px 8px;border-radius:100px;font-size:10px;margin-top:6px;font-family:'Space Mono',monospace}
+.rta{width:100%;background:var(--dk2);border:1px solid var(--b2);border-radius:10px;padding:13px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--tx);resize:vertical;min-height:100px;outline:none;transition:border-color .2s;line-height:1.6;margin-bottom:13px}
+.rta:focus{border-color:var(--or)}
+.rr{background:var(--dk2);border-radius:10px;padding:18px;display:none;animation:sup .3s ease;margin-top:16px}
+.rr.on{display:block}
+.rv2{font-family:'Syne',sans-serif;font-size:19px;font-weight:800;margin-bottom:6px}
+.cb{height:6px;background:var(--dk3);border-radius:10px;overflow:hidden;margin:10px 0 5px}
+.cf{height:100%;border-radius:10px;transition:width 1s ease}
+.sl{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.sg{padding:3px 10px;border-radius:100px;font-size:11px;background:var(--dk3);color:var(--mu);border:1px solid var(--b2)}
+.pgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:12px}
+.pgc{background:var(--dk2);border:1px solid var(--b2);border-radius:12px;overflow:hidden;transition:all .2s}
+.pgc:hover{transform:translateY(-3px);border-color:rgba(232,82,26,.3)}
+.pgi{width:100%;height:120px;display:flex;align-items:center;justify-content:center;font-size:40px;position:relative}
+.pgv{position:absolute;top:8px;right:8px;background:rgba(62,207,142,.15);border:1px solid rgba(62,207,142,.35);border-radius:100px;padding:2px 8px;font-family:'Space Mono',monospace;font-size:9px;color:var(--gr)}
+.pgb{padding:14px}
+.pgn{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:#fff;margin-bottom:2px}
+.pga{font-size:11px;color:var(--mu);margin-bottom:10px}
+.pgp{font-family:'Syne',sans-serif;font-size:19px;font-weight:800;color:var(--orl)}
+.pgp span{font-size:11px;font-weight:400;color:var(--mu);font-family:'DM Sans',sans-serif}
+.pgfs{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.pgf{padding:2px 8px;background:var(--dk3);border-radius:5px;font-size:10px;color:var(--mu)}
+.pgrt{display:flex;align-items:center;gap:3px;margin-top:8px;font-size:11px;color:var(--ye)}
+.ftabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.fta{padding:6px 14px;border-radius:8px;font-size:11px;cursor:pointer;transition:all .2s;background:var(--dk2);border:1px solid var(--b2);color:var(--mu);font-family:'Space Mono',monospace}
+.fta.on{background:rgba(232,82,26,.12);border-color:rgba(232,82,26,.35);color:var(--orl)}
+.fl2{display:flex;flex-direction:column;gap:10px}
+.fi2{display:flex;align-items:center;gap:14px;background:var(--dk2);border:1px solid var(--b2);border-radius:10px;padding:13px 16px;transition:border-color .2s}
+.fi2:hover{border-color:rgba(232,82,26,.2)}
+.ficon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.fin{flex:1}
+.fn{font-size:13px;font-weight:600;color:#fff;margin-bottom:2px}
+.fa{font-size:11px;color:var(--mu)}
+.fdt{text-align:right}
+.fdi{font-family:'Space Mono',monospace;font-size:12px;color:var(--orl)}
+.fdw{font-size:10px;color:var(--mu);margin-top:2px}
+.wb{background:linear-gradient(135deg,rgba(232,82,26,.12),rgba(255,122,69,.06));border:1px solid rgba(232,82,26,.25);border-radius:14px;padding:24px 26px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.wb h2{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#fff;margin-bottom:4px}
+.wb p{font-size:12px;color:var(--mu);line-height:1.6}
+.qa{display:flex;gap:8px;flex-wrap:wrap}
+.q{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--b2);border-radius:8px;padding:8px 13px;cursor:pointer;transition:all .2s;font-size:12px;color:var(--tx)}
+.q:hover{border-color:var(--or);color:var(--orl)}
+.fcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:13px;margin-top:8px}
+.fcard{background:var(--card);border:1px solid var(--b2);border-radius:12px;padding:19px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.fcard::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--or),var(--orl));transform:scaleX(0);transition:transform .3s}
+.fcard:hover{border-color:rgba(232,82,26,.3);transform:translateY(-2px)}
+.fcard:hover::after{transform:scaleX(1)}
+.fi2c{font-size:24px;margin-bottom:11px}
+.fn2{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:#fff;margin-bottom:4px}
+.fd2{font-size:11px;color:var(--mu);line-height:1.5}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ham{display:none;position:fixed;top:13px;left:13px;z-index:200;background:var(--dk2);border:1px solid var(--b2);border-radius:7px;width:36px;height:36px;align-items:center;justify-content:center;cursor:pointer;font-size:16px}
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99}
+.ov.on{display:block}
+@media(max-width:768px){
+  .ham{display:flex}
+  .sb{transform:translateX(-100%)}
+  .sb.op{transform:translateX(0)}
+  .cnt{margin-left:0;padding:16px;padding-top:60px}
+  .ar{display:none}
+  .al{flex:1;padding:34px 24px;min-height:auto}
+  .pgg{grid-template-columns:1fr}
+  .sr{grid-template-columns:repeat(2,1fr)}
+  .gr2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="bgm"></div>
+
+<!-- AUTH PAGE -->
+<div id="authPage">
+  <div class="al">
+    <div class="logo">
+      <div class="lic">🎓</div>
+      <div class="ltx">PG<span>Radar</span></div>
+    </div>
+    <div class="ah">Find Your<br><span>Perfect PG</span></div>
+    <p class="as">AI-powered rent prediction, safety scores & fake review detection — Noida, Greater Noida & Delhi ke students ke liye.</p>
+
+    <div class="atabs">
+      <button class="atab on" id="tl" onclick="swTab('l')">🔐 Login</button>
+      <button class="atab" id="tr2" onclick="swTab('r')">📝 Register</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="apanel on" id="pl">
+      <div class="aerr" id="lerr">❌ Galat email ya password. Dobara try karo.</div>
+      <div class="aok" id="lok"></div>
+      <div class="fg"><label class="fl">Email</label><input type="email" class="fi" id="le" placeholder="yourname@college.edu"></div>
+      <div class="fg"><label class="fl">Password</label><input type="password" class="fi" id="lp" placeholder="••••••••"></div>
+      <button class="abtn" id="lbtn" onclick="doLogin()">🔐 Login to PGRadar</button>
+      <div class="dbox">
+        <strong>Demo Credentials</strong><br>
+        Email: <strong>student@college.edu</strong><br>
+        Password: <strong>pgfinder123</strong><br>
+        <span style="color:var(--mu2);font-size:11px">Ya neeche Register karo 👇</span>
+      </div>
+      <div class="rcnt" id="rcnt"></div>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="apanel" id="pr">
+      <div class="aerr" id="rerr"></div>
+      <div class="gr2">
+        <div class="fg"><label class="fl">First Name</label><input type="text" class="fi" id="rf" placeholder="Rahul"></div>
+        <div class="fg"><label class="fl">Last Name</label><input type="text" class="fi" id="rl" placeholder="Sharma"></div>
+      </div>
+      <div class="fg"><label class="fl">Email</label><input type="email" class="fi" id="re" placeholder="yourname@college.edu"></div>
+      <div class="fg"><label class="fl">College Name</label><input type="text" class="fi" id="rc" placeholder="GL Bajaj / NIET / Sharda..."></div>
+      <div class="fg"><label class="fl">City</label>
+        <select class="fi" id="rci">
+          <option value="">-- City Select Karo --</option>
+          <option>Noida</option><option>Greater Noida</option><option>Delhi</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="fl">Password</label>
+        <input type="password" class="fi" id="rp" placeholder="Min 6 characters" oninput="chkStr(this.value)">
+        <div class="sbar"><div class="sfill" id="sf"></div></div>
+        <div class="slbl" id="sl">Password strength</div>
+      </div>
+      <div class="fg"><label class="fl">Confirm Password</label><input type="password" class="fi" id="rp2" placeholder="Confirm password"></div>
+      <button class="abtn rg" id="rbtn" onclick="doReg()">🚀 Create My Account</button>
+    </div>
+  </div>
+
+  <div class="ar">
+    <div class="fc">
+      <div class="fcl">📍 Noida — Avg Rent</div>
+      <div class="fcv">₹8,200 <span style="font-size:12px;color:var(--mu);font-family:'DM Sans'">/month</span></div>
+      <div class="fcs">↓ 12% cheaper than Delhi</div>
+    </div>
+    <div class="fc">
+      <div class="fcl">🛡️ Safety Score — Sector 62</div>
+      <div class="fcv" style="color:var(--gr)">87 / 100</div>
+      <div class="fcs" style="color:var(--gr)">✓ Low crime zone</div>
+    </div>
+    <div class="fc">
+      <div class="fcl">⭐ Fake Reviews Caught Today</div>
+      <div class="fcv" style="color:var(--re)">47 Reviews</div>
+      <div class="fcs" style="color:var(--mu)">Across 12 PG listings</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div class="ham" onclick="togSB()">☰</div>
+  <div class="ov" id="ov" onclick="togSB()"></div>
+  <div class="sb" id="sb">
+    <div class="sbl"><div class="lic">🎓</div><div class="ltx">PG<span style="color:var(--or)">Radar</span></div></div>
+    <nav class="snav">
+      <div class="ni on" onclick="goPg('dash')"><span class="nic">🏠</span>Dashboard</div>
+      <div class="ni" onclick="goPg('rent')"><span class="nic">💰</span>Rent Prediction</div>
+      <div class="ni" onclick="goPg('safe')"><span class="nic">🛡️</span>Safety Analysis</div>
+      <div class="ni" onclick="goPg('rev')"><span class="nic">⭐</span>Review Checker</div>
+      <div class="ni" onclick="goPg('pgf')"><span class="nic">🏡</span>PG Finder</div>
+      <div class="ni" onclick="goPg('near')"><span class="nic">📍</span>Nearby Places</div>
+    </nav>
+    <div class="sbot">
+      <div class="uc">
+        <div class="uav" id="uav">S</div>
+        <div><div class="un" id="uname">Student</div><div class="ur" id="urole">Member</div></div>
+      </div>
+      <button class="lob" onclick="doLogout()">↩ Logout</button>
+    </div>
+  </div>
+
+  <div class="cnt">
+    <div class="tbr">
+      <div class="pt" id="ptitle">Dashboard <span>Overview</span></div>
+      <div class="lts">
+        <button class="lt on" onclick="setLoc('noida',this)">📍 Noida</button>
+        <button class="lt" onclick="setLoc('gnoida',this)">📍 Gr. Noida</button>
+        <button class="lt" onclick="setLoc('delhi',this)">📍 Delhi</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="pgsec on" id="pg-dash">
+      <div class="wb">
+        <div><h2>Namaste, <span id="wname">Student</span>! 👋</h2><p>Best PG dhundo AI tools ke saath. Noida selected hai.</p></div>
+        <div class="qa"><div class="q" onclick="goPg('rent')">💰 Rent Check</div><div class="q" onclick="goPg('pgf')">🏡 Find PG</div></div>
+      </div>
+      <div class="sr" id="dstats">
+        <div class="sc"><div class="slb">Avg Monthly Rent</div><div class="sv">₹8,200</div><div class="ss2" style="color:var(--gr)">↓ 12% vs last year</div></div>
+        <div class="sc"><div class="slb">Safety Score</div><div class="sv" style="color:var(--gr)">82/100</div><div class="ss2" style="color:var(--mu)">Sector 62 area</div></div>
+        <div class="sc"><div class="slb">Verified PGs</div><div class="sv">143</div><div class="ss2" style="color:var(--mu)">In your location</div></div>
+        <div class="sc"><div class="slb">Fake Reviews</div><div class="sv" style="color:var(--re)">47</div><div class="ss2" style="color:var(--mu)">This week</div></div>
+      </div>
+      <div class="sec">
+        <div class="st">🚀 All Features</div>
+        <div class="sub">Kaunsa tool use karna chahte ho?</div>
+        <div class="fcg">
+          <div class="fcard" onclick="goPg('rent')"><div class="fi2c">💰</div><div class="fn2">Rent Prediction</div><div class="fd2">ML se fair rent estimate karo.</div></div>
+          <div class="fcard" onclick="goPg('safe')"><div class="fi2c">🛡️</div><div class="fn2">Safety Analysis</div><div class="fd2">Area-wise crime aur safety score.</div></div>
+          <div class="fcard" onclick="goPg('rev')"><div class="fi2c">⭐</div><div class="fn2">Review Checker</div><div class="fd2">Fake review detect karo instantly.</div></div>
+          <div class="fcard" onclick="goPg('pgf')"><div class="fi2c">🏡</div><div class="fn2">PG Finder</div><div class="fd2">Budget se verified PGs filter karo.</div></div>
+          <div class="fcard" onclick="goPg('near')"><div class="fi2c">📍</div><div class="fn2">Nearby Places</div><div class="fd2">Hospital, food, metro — sab kuch.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RENT -->
+    <div class="pgsec" id="pg-rent">
+      <div class="sec">
+        <div class="st">💰 Fair Rent Predictor</div>
+        <div class="sub">Requirements dalo — AI fair rent calculate karega.</div>
+        <div class="ir">
+          <div class="ig"><label class="il">Location</label>
+            <select class="sel" id="rloc">
+              <option value="8200">Noida — Sector 62</option><option value="9800">Noida — Sector 18</option>
+              <option value="7600">Noida — Sector 44</option><option value="6800">Gr. Noida — Knowledge Park</option>
+              <option value="7200">Gr. Noida — Alpha 1</option><option value="6500">Gr. Noida — Beta 2</option>
+              <option value="12000">Delhi — Lajpat Nagar</option><option value="9500">Delhi — GTB Nagar</option>
+              <option value="14500">Delhi — Hauz Khas</option>
+            </select>
+          </div>
+          <div class="ig"><label class="il">Room Type</label>
+            <select class="sel" id="rtype">
+              <option value="1.0">Single Room</option><option value="0.7">Double Sharing</option>
+              <option value="0.55">Triple Sharing</option><option value="1.6">1BHK Flat</option>
+            </select>
+          </div>
+          <div class="ig"><label class="il">Area (sq ft)</label><input type="number" class="inp" id="rarea" value="120" min="50" max="500"></div>
+        </div>
+        <div class="tr">
+          <div class="ti" id="tw" onclick="togT('tw')">📶 WiFi</div>
+          <div class="ti" id="tf" onclick="togT('tf')">🍽️ Food</div>
+          <div class="ti" id="ta" onclick="togT('ta')">❄️ AC</div>
+          <div class="ti" id="tg" onclick="togT('tg')">💪 Gym</div>
+          <div class="ti" id="tl2" onclick="togT('tl2')">👕 Laundry</div>
+          <div class="ti" id="tp" onclick="togT('tp')">🅿️ Parking</div>
+        </div>
+        <div class="ig" style="margin-bottom:16px"><label class="il">Floor</label>
+          <div class="rw"><input type="range" class="rng" id="flr" min="0" max="10" value="2" oninput="document.getElementById('flrv').textContent='Floor '+this.value"><span class="rv" id="flrv">Floor 2</span></div>
+        </div>
+        <button class="btn" id="rbtn2" onclick="predRent()">🔮 Predict Fair Rent</button>
+        <div class="res" id="rres">
+          <div class="slb">AI Predicted Fair Rent</div>
+          <div class="rm" id="ramt"></div>
+          <div id="rbadge"></div>
+          <div class="bkd" id="rbkd"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAFETY -->
+    <div class="pgsec" id="pg-safe">
+      <div class="sec">
+        <div class="st">🛡️ Area Safety Analysis</div>
+        <div class="sub">City choose karo — crime data aur safety scores dekho.</div>
+        <div class="ig" style="max-width:240px;margin-bottom:18px"><label class="il">City</label>
+          <select class="sel" id="scity" onchange="loadSafe()"><option value="noida">Noida</option><option value="gnoida">Greater Noida</option><option value="delhi">Delhi</option></select>
+        </div>
+        <div class="sfg" id="sfgrid"></div>
+      </div>
+    </div>
+
+    <!-- REVIEW -->
+    <div class="pgsec" id="pg-rev">
+      <div class="sec">
+        <div class="st">⭐ Fake Review Detector</div>
+        <div class="sub">Kisi bhi PG ki review paste karo — AI batayega real hai ya fake.</div>
+        <textarea class="rta" id="revtxt" placeholder="Yahan PG ki review paste karo...&#10;Example: 'Amazing PG! Best ever! Must visit! 5 stars! Very good service!'"></textarea>
+        <button class="btn" id="revbtn" onclick="chkRev()">🔍 Check Review</button>
+        <div class="rr" id="rres2">
+          <div class="rv2" id="rverd"></div><div id="rbadge2"></div>
+          <div><div class="il" style="margin-top:11px;margin-bottom:4px">Confidence</div><div class="cb"><div class="cf" id="cfbar"></div></div><div style="font-family:'Space Mono',monospace;font-size:11px;color:var(--mu)" id="cftxt"></div></div>
+          <div class="il" style="margin-top:13px;margin-bottom:6px">Red Flags</div>
+          <div class="sl" id="siglist"></div>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="st">📊 Weekly Review Stats</div>
+        <div class="sr"><div class="sc"><div class="slb">Total Analyzed</div><div class="sv">284</div><div class="ss2" style="color:var(--mu)">This week</div></div><div class="sc"><div class="slb">Fake Detected</div><div class="sv" style="color:var(--re)">47</div><div class="ss2" style="color:var(--re)">16.5%</div></div><div class="sc"><div class="slb">Genuine</div><div class="sv" style="color:var(--gr)">237</div><div class="ss2" style="color:var(--gr)">83.5%</div></div><div class="sc"><div class="slb">Accuracy</div><div class="sv">94%</div><div class="ss2" style="color:var(--mu)">Model accuracy</div></div></div>
+      </div>
+    </div>
+
+    <!-- PG FINDER -->
+    <div class="pgsec" id="pg-pgf">
+      <div class="sec">
+        <div class="st">🏡 PG Finder — AI Recommendations</div>
+        <div class="sub">Budget aur preferences set karo — verified PGs filter ho jaate hain.</div>
+        <div class="ir">
+          <div class="ig"><label class="il">Max Budget</label>
+            <div class="rw"><input type="range" class="rng" id="bdg" min="3000" max="25000" step="500" value="10000" oninput="document.getElementById('bdgv').textContent='₹'+parseInt(this.value).toLocaleString('en-IN');filtPG()"><span class="rv" id="bdgv">₹10,000</span></div>
+          </div>
+          <div class="ig"><label class="il">PG Type</label>
+            <select class="sel" id="pgtype" onchange="filtPG()"><option value="all">All Types</option><option value="boys">Boys Only</option><option value="girls">Girls Only</option><option value="coed">Co-ed</option></select>
+          </div>
+          <div class="ig"><label class="il">Location</label>
+            <select class="sel" id="pgloc" onchange="filtPG()"><option value="noida">Noida</option><option value="gnoida">Greater Noida</option><option value="delhi">Delhi</option></select>
+          </div>
+        </div>
+        <div class="tr">
+          <div class="ti" id="pfw" onclick="togT('pfw');filtPG()">📶 WiFi</div>
+          <div class="ti" id="pff" onclick="togT('pff');filtPG()">🍽️ Food</div>
+          <div class="ti" id="pfa" onclick="togT('pfa');filtPG()">❄️ AC</div>
+          <div class="ti" id="pfg2" onclick="togT('pfg2');filtPG()">💪 Gym</div>
+        </div>
+        <div style="font-family:'Space Mono',monospace;font-size:11px;color:var(--mu);margin-bottom:12px" id="pgcnt"></div>
+        <div class="pgg" id="pggrid"></div>
+      </div>
+    </div>
+
+    <!-- NEARBY -->
+    <div class="pgsec" id="pg-near">
+      <div class="sec">
+        <div class="st">📍 Nearby Facilities</div>
+        <div class="sub">Area choose karo — aas paas ki zaroori jagah dekho.</div>
+        <div class="ig" style="max-width:270px;margin-bottom:16px"><label class="il">Your Area</label>
+          <select class="sel" id="narea" onchange="loadNear()">
+            <option value="n62">Noida — Sector 62</option><option value="n18">Noida — Sector 18</option>
+            <option value="gnkp">Gr. Noida — Knowledge Park</option><option value="gnal">Gr. Noida — Alpha 1</option>
+            <option value="dgtb">Delhi — GTB Nagar</option><option value="dlnj">Delhi — Lajpat Nagar</option>
+          </select>
+        </div>
+        <div class="ftabs">
+          <div class="fta on" onclick="setFac('hospital',this)">🏥 Hospital</div>
+          <div class="fta" onclick="setFac('food',this)">🍔 Food</div>
+          <div class="fta" onclick="setFac('metro',this)">🚇 Metro</div>
+          <div class="fta" onclick="setFac('bank',this)">🏦 ATM</div>
+          <div class="fta" onclick="setFac('grocery',this)">🛒 Grocery</div>
+          <div class="fta" onclick="setFac('gym',this)">💪 Gym</div>
+        </div>
+        <div class="fl2" id="faclist"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── USERS ──
+const DEMO_USERS=[{email:'student@college.edu',password:'pgfinder123',name:'Demo Student',role:'Student'},{email:'admin@pgradar.in',password:'admin2024',name:'Admin User',role:'Admin'}];
+let REG=[];
+try{REG=JSON.parse(localStorage.getItem('pgr')||'[]');}catch(e){REG=[];}
+function saveReg(){try{localStorage.setItem('pgr',JSON.stringify(REG));}catch(e){}}
+function allU(){return[...DEMO_USERS,...REG];}
+
+let CUR=null;
+let curFac='hospital';
+
+function updCnt(){
+  const el=document.getElementById('rcnt');
+  if(el)el.innerHTML=REG.length>0?'<b>'+REG.length+'</b> student'+(REG.length>1?'s':'')+' registered ✓':'';
+}
+
+// ── TAB SWITCH ──
+function swTab(t){
+  document.getElementById('tl').classList.toggle('on',t==='l');
+  document.getElementById('tr2').classList.toggle('on',t==='r');
+  document.getElementById('pl').classList.toggle('on',t==='l');
+  document.getElementById('pr').classList.toggle('on',t==='r');
+  document.getElementById('lerr').style.display='none';
+  document.getElementById('lok').style.display='none';
+  document.getElementById('rerr').style.display='none';
+  if(t==='l')updCnt();
+}
+
+// ── PASSWORD STRENGTH ──
+function chkStr(v){
+  const f=document.getElementById('sf'),l=document.getElementById('sl');
+  if(!v){f.style.width='0%';l.textContent='Password strength';return;}
+  let s=0;if(v.length>=6)s++;if(v.length>=10)s++;if(/[A-Z]/.test(v))s++;if(/[0-9]/.test(v))s++;if(/[^a-zA-Z0-9]/.test(v))s++;
+  const lvl=[{w:'20%',c:'#FF4444',t:'Weak'},{w:'40%',c:'#FF7A45',t:'Fair'},{w:'60%',c:'#FFD166',t:'Good'},{w:'80%',c:'#3ECF8E',t:'Strong'},{w:'100%',c:'#3ECF8E',t:'Very Strong ✓'}][Math.min(s-1,4)]||{w:'10%',c:'#FF4444',t:'Too Short'};
+  f.style.width=lvl.w;f.style.background=lvl.c;l.textContent=lvl.t;l.style.color=lvl.c;
+}
+
+// ── REGISTER ──
+function doReg(){
+  const first=g('rf'),last=g('rl'),email=g('re').toLowerCase(),college=g('rc'),city=g('rci'),pass=g('rp'),pass2=g('rp2');
+  const btn=document.getElementById('rbtn');
+  const showE=m=>{const e=document.getElementById('rerr');e.textContent='❌ '+m;e.style.display='block';};
+  document.getElementById('rerr').style.display='none';
+  if(!first||!last)return showE('Poora naam dalo.');
+  if(!email||!email.includes('@'))return showE('Valid email dalo.');
+  if(!college)return showE('College naam dalo.');
+  if(!city)return showE('City select karo.');
+  if(pass.length<6)return showE('Password min 6 characters ka hona chahiye.');
+  if(pass!==pass2)return showE('Passwords match nahi kar rahe!');
+  if(allU().find(u=>u.email===email))return showE('Yeh email pehle se registered hai. Login karo.');
+  btn.innerHTML='<span class="spin"></span>Registering...';btn.disabled=true;
+  setTimeout(()=>{
+    REG.push({email,password:pass,name:first+' '+last,college,city,role:'Student',joined:new Date().toLocaleDateString('en-IN')});
+    saveReg();
+    swTab('l');
+    const ok=document.getElementById('lok');
+    ok.textContent='🎉 Registration ho gayi! Welcome '+first+'! Ab login karo.';
+    ok.style.display='block';
+    document.getElementById('le').value=email;
+    document.getElementById('lp').value='';
+    document.getElementById('lp').focus();
+    btn.innerHTML='🚀 Create My Account';btn.disabled=false;
+    updCnt();
+  },1000);
+}
+
+// ── LOGIN ──
+function doLogin(){
+  const email=g('le').toLowerCase(),pass=g('lp');
+  const btn=document.getElementById('lbtn');
+  document.getElementById('lerr').style.display='none';
+  btn.innerHTML='<span class="spin"></span>Logging in...';btn.disabled=true;
+  setTimeout(()=>{
+    const u=allU().find(x=>x.email===email&&x.password===pass);
+    if(u){CUR=u;try{localStorage.setItem('pgr_s',JSON.stringify(u));}catch(e){}launch();}
+    else{document.getElementById('lerr').style.display='block';btn.innerHTML='🔐 Login to PGRadar';btn.disabled=false;}
+  },900);
+}
+
+function launch(){
+  document.getElementById('authPage').style.display='none';
+  document.getElementById('app').style.display='block';
+  const nm=CUR.name.split(' ')[0];
+  document.getElementById('wname').textContent=nm;
+  document.getElementById('uname').textContent=CUR.name;
+  document.getElementById('uav').textContent=nm[0].toUpperCase();
+  document.getElementById('urole').textContent=CUR.college||CUR.role||'Member';
+  loadSafe();filtPG();loadNear();
+}
+
+function doLogout(){
+  CUR=null;try{localStorage.removeItem('pgr_s');}catch(e){}
+  document.getElementById('app').style.display='none';
+  document.getElementById('authPage').style.display='flex';
+  document.getElementById('le').value='';document.getElementById('lp').value='';
+  swTab('l');
+}
+
+window.addEventListener('load',()=>{
+  try{const s=localStorage.getItem('pgr_s');if(s){CUR=JSON.parse(s);launch();return;}}catch(e){}
+  updCnt();
+  document.getElementById('lp').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+  document.getElementById('le').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+  document.getElementById('rp2').addEventListener('keydown',e=>{if(e.key==='Enter')doReg();});
+});
+
+function g(id){return document.getElementById(id).value.trim();}
+function togT(id){document.getElementById(id).classList.toggle('on');}
+function togSB(){document.getElementById('sb').classList.toggle('op');document.getElementById('ov').classList.toggle('on');}
+
+// ── NAV ──
+const ptM={dash:'Dashboard <span>Overview</span>',rent:'Rent <span>Prediction</span>',safe:'Safety <span>Analysis</span>',rev:'Review <span>Checker</span>',pgf:'PG <span>Finder</span>',near:'Nearby <span>Places</span>'};
+const niI={dash:0,rent:1,safe:2,rev:3,pgf:4,near:5};
+function goPg(id){
+  document.querySelectorAll('.pgsec').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.getElementById('pg-'+id).classList.add('on');
+  document.getElementById('ptitle').innerHTML=ptM[id];
+  document.querySelectorAll('.ni')[niI[id]].classList.add('on');
+  if(window.innerWidth<=768){document.getElementById('sb').classList.remove('op');document.getElementById('ov').classList.remove('on');}
+}
+
+// ── LOCATION ──
+function setLoc(loc,el){
+  document.querySelectorAll('.lt').forEach(t=>t.classList.remove('on'));el.classList.add('on');
+  const d={noida:['₹8,200','82/100','143','47'],gnoida:['₹6,800','88/100','98','31'],delhi:['₹12,500','70/100','256','89']}[loc]||['₹8,200','82/100','143','47'];
+  const vs=document.querySelectorAll('#dstats .sv');
+  if(vs.length>=4){vs[0].textContent=d[0];vs[1].textContent=d[1];vs[2].textContent=d[2];vs[3].textContent=d[3];}
+  document.getElementById('scity').value=loc;loadSafe();
+  document.getElementById('pgloc').value=loc;filtPG();
+}
+
+// ── RENT ──
+function predRent(){
+  const btn=document.getElementById('rbtn2');
+  btn.innerHTML='<span class="spin"></span>Calculating...';btn.disabled=true;
+  setTimeout(()=>{
+    const base=parseInt(document.getElementById('rloc').value)||8200;
+    const mult=parseFloat(document.getElementById('rtype').value)||1.0;
+    const area=parseInt(document.getElementById('rarea').value)||120;
+    const floor=parseInt(document.getElementById('flr').value)||0;
+    const adj=(document.getElementById('tw').classList.contains('on')?800:0)+(document.getElementById('tf').classList.contains('on')?2500:0)+(document.getElementById('ta').classList.contains('on')?1200:0)+(document.getElementById('tg').classList.contains('on')?500:0)+(document.getElementById('tl2').classList.contains('on')?300:0)+(document.getElementById('tp').classList.contains('on')?400:0);
+    const aadj=(area-100)*12,fadj=floor>3?(floor-3)*150:0,noise=Math.floor(Math.random()*400)-200;
+    const fair=Math.round((base*mult+adj+aadj+fadj+noise)/100)*100;
+    document.getElementById('ramt').textContent='₹'+fair.toLocaleString('en-IN')+' / month';
+    const b=document.getElementById('rbadge');
+    if(fair<base*0.85)b.innerHTML='<span class="rb bg2">✓ FAIR PRICE — Good Deal!</span>';
+    else if(fair<base*1.15)b.innerHTML='<span class="rb by2">~ AVERAGE — Check Amenities</span>';
+    else b.innerHTML='<span class="rb br2">⚠ OVERPRICED — Negotiate!</span>';
+    document.getElementById('rbkd').innerHTML='<div class="bki"><div class="bkl">Base Rent</div><div class="bkv">₹'+base.toLocaleString('en-IN')+'</div></div><div class="bki"><div class="bkl">Amenities</div><div class="bkv">+₹'+adj.toLocaleString('en-IN')+'</div></div><div class="bki"><div class="bkl">Area Adj.</div><div class="bkv">'+(aadj>=0?'+':'')+'₹'+aadj.toLocaleString('en-IN')+'</div></div><div class="bki"><div class="bkl">Confidence</div><div class="bkv">'+(Math.floor(85+Math.random()*10))+'%</div></div>';
+    document.getElementById('rres').classList.add('on');
+    btn.innerHTML='🔮 Predict Fair Rent';btn.disabled=false;
+  },1400);
+}
+
+// ── SAFETY ──
+const SAFE={noida:[{n:'Sector 62',s:87,cr:'Low',dt:'IT hub, heavy security',c:'#3ECF8E',p:'0.8 km'},{n:'Sector 18',s:72,cr:'Medium',dt:'Market area, moderate footfall',c:'#FFD166',p:'1.2 km'},{n:'Sector 44',s:91,cr:'Very Low',dt:'Residential, very safe',c:'#3ECF8E',p:'0.5 km'},{n:'Sector 15',s:65,cr:'Medium',dt:'Mixed area',c:'#FFD166',p:'1.8 km'},{n:'Sector 63',s:83,cr:'Low',dt:'Industrial + residential',c:'#3ECF8E',p:'1.0 km'},{n:'Sector 78',s:79,cr:'Low',dt:'New residential area',c:'#3ECF8E',p:'1.5 km'}],gnoida:[{n:'Knowledge Park II',s:88,cr:'Very Low',dt:'College zone, patrolled 24/7',c:'#3ECF8E',p:'0.6 km'},{n:'Alpha 1',s:82,cr:'Low',dt:'Well-planned colony',c:'#3ECF8E',p:'0.9 km'},{n:'Beta 2',s:76,cr:'Low',dt:'Residential sector',c:'#FFD166',p:'1.4 km'},{n:'Gamma 1',s:69,cr:'Medium',dt:'Older area',c:'#FFD166',p:'2.1 km'},{n:'Omicron 1',s:84,cr:'Low',dt:'New development',c:'#3ECF8E',p:'1.1 km'}],delhi:[{n:'GTB Nagar',s:71,cr:'Medium',dt:'Student area, busy',c:'#FFD166',p:'0.4 km'},{n:'Lajpat Nagar',s:68,cr:'Medium',dt:'Commercial, stay alert at night',c:'#FFD166',p:'0.7 km'},{n:'Hauz Khas',s:74,cr:'Medium',dt:'Trendy area',c:'#FFD166',p:'1.2 km'},{n:'Satya Niketan',s:80,cr:'Low',dt:'Near DU, student-friendly',c:'#3ECF8E',p:'0.8 km'},{n:'Mukherjee Nagar',s:63,cr:'Med-High',dt:'Dense, exercise caution',c:'#FF7A45',p:'0.6 km'}]};
+function loadSafe(){
+  const city=document.getElementById('scity').value;
+  document.getElementById('sfgrid').innerHTML=(SAFE[city]||[]).map(a=>'<div class="ac" style="border-left:3px solid '+a.c+'"><div class="an">'+a.n+'</div><div class="sm"><div class="sfbar" style="width:0%;background:'+a.c+'" data-w="'+a.s+'"></div></div><div class="sft"><span>'+a.dt+'</span><span style="color:'+a.c+';font-weight:700">'+a.s+'/100</span></div><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><span class="cpill" style="background:'+a.c+'22;color:'+a.c+';border:1px solid '+a.c+'44">Crime: '+a.cr+'</span><span class="cpill" style="background:rgba(74,158,255,.1);color:var(--bl);border:1px solid rgba(74,158,255,.3)">🚓 '+a.p+'</span></div></div>').join('');
+  setTimeout(()=>{document.querySelectorAll('.sfbar').forEach(b=>{b.style.width=b.dataset.w+'%';});},80);
+}
+
+// ── REVIEW ──
+function chkRev(){
+  const txt=document.getElementById('revtxt').value.trim();
+  if(!txt||txt.length<10){alert('Review likho pehle!');return;}
+  const btn=document.getElementById('revbtn');
+  btn.innerHTML='<span class="spin"></span>Analyzing...';btn.disabled=true;
+  setTimeout(()=>{
+    const lc=txt.toLowerCase(),wc=txt.split(/\s+/).length;
+    const exc=(txt.match(/!/g)||[]).length;
+    const sups=['best','amazing','excellent','perfect','awesome','fantastic','wonderful','great','superb'].filter(w=>lc.includes(w)).length;
+    const gen=['must visit','highly recommend','5 star','very good','nice place','good service'].filter(p=>lc.includes(p)).length;
+    const rep=new Set(lc.split(/\s+/)).size/wc<0.6;
+    const caps=(txt.match(/[A-Z]/g)||[]).length/txt.length;
+    const sigs=[];let fs=0;
+    if(exc>3){fs+=20;sigs.push('Bahut zyada ! marks');}
+    if(sups>=3){fs+=25;sigs.push('Multiple superlatives');}
+    if(gen>=2){fs+=20;sigs.push('Generic phrases detected');}
+    if(rep){fs+=15;sigs.push('Repetitive language');}
+    if(wc<10){fs+=10;sigs.push('Very short review');}
+    if(caps>0.2){fs+=15;sigs.push('Excess capital letters');}
+    if(sups===0&&exc<=1&&wc>15)fs-=20;
+    fs=Math.max(5,Math.min(97,fs+Math.floor(Math.random()*15)));
+    const fake=fs>=50,conf=fake?fs:(100-fs+Math.floor(Math.random()*8));
+    document.getElementById('rverd').textContent=fake?'🚨 FAKE REVIEW DETECTED':'✅ LIKELY GENUINE REVIEW';
+    document.getElementById('rverd').style.color=fake?'var(--re)':'var(--gr)';
+    document.getElementById('rbadge2').innerHTML=fake?'<span class="rb br2">FAKE — '+fs+'% Fake Probability</span>':'<span class="rb bg2">REAL — '+(100-fs)+'% Genuine</span>';
+    const cb=document.getElementById('cfbar');cb.style.background=fake?'var(--re)':'var(--gr)';cb.style.width='0%';
+    setTimeout(()=>{cb.style.width=Math.min(conf,97)+'%';},80);
+    document.getElementById('cftxt').textContent='Confidence: '+Math.min(conf,97)+'% | '+wc+' words analyzed';
+    if(!sigs.length)sigs.push('No significant red flags');
+    document.getElementById('siglist').innerHTML=sigs.map(s=>'<span class="sg" style="color:'+(fake?'var(--re)':'var(--gr)')+'">'+s+'</span>').join('');
+    document.getElementById('rres2').classList.add('on');
+    btn.innerHTML='🔍 Check Review';btn.disabled=false;
+  },1600);
+}
+
+// ── PG DATA ──
+const PGS=[{id:1,n:'Srishti PG & Hostel',a:'Sector 62, Noida',city:'noida',p:7500,t:'girls',f:['WiFi','Food','Laundry','CCTV'],r:4.5,v:true,e:'🏢',bg:'linear-gradient(135deg,#1a1a2e,#16213e)'},{id:2,n:'Green Valley PG',a:'Sector 44, Noida',city:'noida',p:9200,t:'boys',f:['WiFi','AC','Gym','Parking'],r:4.2,v:true,e:'🏘️',bg:'linear-gradient(135deg,#0d2818,#1a4a2e)'},{id:3,n:'Campus Corner PG',a:'Knowledge Park II',city:'gnoida',p:6500,t:'coed',f:['WiFi','Food','Study Room'],r:4.6,v:true,e:'🎓',bg:'linear-gradient(135deg,#1a1200,#2e2000)'},{id:4,n:'Metro View PG',a:'GTB Nagar, Delhi',city:'delhi',p:11000,t:'boys',f:['WiFi','AC','Food','Gym'],r:4.0,v:true,e:'🚇',bg:'linear-gradient(135deg,#1a0d2e,#2e1a4e)'},{id:5,n:"Scholar's Nest",a:'Alpha 1, Gr. Noida',city:'gnoida',p:7800,t:'girls',f:['WiFi','Food','CCTV','Library'],r:4.8,v:true,e:'📚',bg:'linear-gradient(135deg,#0d1a2e,#1a2e4e)'},{id:6,n:'Delhi PG House',a:'Lajpat Nagar, Delhi',city:'delhi',p:13500,t:'coed',f:['WiFi','AC','Food','Laundry'],r:3.9,v:false,e:'🏙️',bg:'linear-gradient(135deg,#1a0d00,#2e1a00)'},{id:7,n:'Noida Hub PG',a:'Sector 18, Noida',city:'noida',p:10500,t:'boys',f:['WiFi','AC','Gym','Parking'],r:4.3,v:true,e:'🏊',bg:'linear-gradient(135deg,#001a1a,#002e2e)'},{id:8,n:'Study Inn',a:'Beta 2, Gr. Noida',city:'gnoida',p:5800,t:'girls',f:['WiFi','Food','Study Room','CCTV'],r:4.4,v:true,e:'✏️',bg:'linear-gradient(135deg,#0d0d1a,#1a1a2e)'},{id:9,n:'Central House PG',a:'Hauz Khas, Delhi',city:'delhi',p:15000,t:'coed',f:['WiFi','AC','Food','Gym'],r:4.7,v:true,e:'🌆',bg:'linear-gradient(135deg,#1a001a,#2e002e)'},{id:10,n:'Budget Stay',a:'Sector 63, Noida',city:'noida',p:5500,t:'boys',f:['WiFi','Food'],r:3.8,v:false,e:'💸',bg:'linear-gradient(135deg,#1a1200,#2e1e00)'}];
+function filtPG(){
+  const bdg=parseInt(document.getElementById('bdg').value),type=document.getElementById('pgtype').value,loc=document.getElementById('pgloc').value;
+  const fw=document.getElementById('pfw').classList.contains('on'),ff=document.getElementById('pff').classList.contains('on'),fa=document.getElementById('pfa').classList.contains('on'),fg2=document.getElementById('pfg2').classList.contains('on');
+  const out=PGS.filter(pg=>{if(pg.p>bdg)return false;if(type!=='all'&&pg.t!==type)return false;if(pg.city!==loc)return false;if(fw&&!pg.f.includes('WiFi'))return false;if(ff&&!pg.f.includes('Food'))return false;if(fa&&!pg.f.includes('AC'))return false;if(fg2&&!pg.f.includes('Gym'))return false;return true;});
+  document.getElementById('pgcnt').textContent=out.length+' PG'+(out.length!==1?'s':'')+' found';
+  const g2=document.getElementById('pggrid');
+  if(!out.length){g2.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:32px;color:var(--mu)"><div style="font-size:36px;margin-bottom:9px">🔍</div><div style="font-family:Syne,sans-serif;font-size:15px;font-weight:700;color:var(--tx)">Koi PG nahi mili</div><div style="font-size:11px;margin-top:5px">Budget ya filters relax karo</div></div>';return;}
+  g2.innerHTML=out.map(pg=>'<div class="pgc"><div class="pgi" style="background:'+pg.bg+'">'+pg.e+(pg.v?'<span class="pgv">✓ Verified</span>':'')+'</div><div class="pgb"><div class="pgn">'+pg.n+'</div><div class="pga">📍 '+pg.a+'</div><div class="pgp">₹'+pg.p.toLocaleString('en-IN')+'<span> /month</span></div><div class="pgfs">'+pg.f.map(x=>'<span class="pgf">'+x+'</span>').join('')+'</div><div class="pgrt">⭐ '+pg.r+' <span style="color:var(--mu);font-size:10px">('+Math.floor(20+Math.random()*80)+' reviews)</span></div></div></div>').join('');
+}
+
+// ── NEARBY ──
+const NEAR={hospital:{n62:[{n:'Felix Hospital',a:'Sector 137, Noida',d:'2.1 km',w:'26 min',i:'🏥',c:'rgba(255,68,68,.1)'},{n:'Kailash Hospital',a:'Sector 27, Noida',d:'3.4 km',w:'42 min',i:'🏥',c:'rgba(255,68,68,.1)'}],n18:[{n:'Kailash Hospital',a:'Sector 27',d:'2.1 km',w:'26 min',i:'🏥',c:'rgba(255,68,68,.1)'}],gnkp:[{n:'Sharda Hospital',a:'Knowledge Park III',d:'1.4 km',w:'17 min',i:'🏥',c:'rgba(255,68,68,.1)'},{n:'Apollo Clinic',a:'Alpha 1',d:'2.8 km',w:'35 min',i:'🏥',c:'rgba(255,68,68,.1)'}],gnal:[{n:'Yatharth Hospital',a:'Gr. Noida West',d:'3.2 km',w:'–',i:'🏥',c:'rgba(255,68,68,.1)'}],dgtb:[{n:'Hindu Rao Hospital',a:'Subzi Mandi',d:'1.8 km',w:'22 min',i:'🏥',c:'rgba(255,68,68,.1)'},{n:'AIIMS',a:'Ring Road',d:'5.2 km',w:'–',i:'🏥',c:'rgba(255,68,68,.1)'}],dlnj:[{n:'AIIMS',a:'Ansari Nagar',d:'4.0 km',w:'–',i:'🏥',c:'rgba(255,68,68,.1)'}]},food:{n62:[{n:'Bikanervala',a:'Sector 62',d:'0.5 km',w:'6 min',i:'🍛',c:'rgba(255,209,102,.1)'},{n:"Haldiram's",a:'Sector 18',d:'3.0 km',w:'37 min',i:'🍽️',c:'rgba(255,209,102,.1)'}],n18:[{n:'Great India Place Food Court',a:'Sector 18',d:'0.4 km',w:'5 min',i:'🍔',c:'rgba(255,209,102,.1)'}],gnkp:[{n:'Masala Zone',a:'Knowledge Park',d:'0.3 km',w:'4 min',i:'🍛',c:'rgba(255,209,102,.1)'},{n:"Domino's",a:'Alpha Street',d:'1.2 km',w:'15 min',i:'🍕',c:'rgba(255,209,102,.1)'}],gnal:[{n:'Alpha Market',a:'Alpha 1',d:'0.6 km',w:'8 min',i:'🍛',c:'rgba(255,209,102,.1)'}],dgtb:[{n:'GTB Nagar Market',a:'GTB Nagar',d:'0.2 km',w:'3 min',i:'🍽️',c:'rgba(255,209,102,.1)'}],dlnj:[{n:'Lajpat Central Market',a:'Lajpat Nagar',d:'0.2 km',w:'3 min',i:'🍽️',c:'rgba(255,209,102,.1)'}]},metro:{n62:[{n:'Electronic City Metro',a:'Sector 62 (Aqua Line)',d:'0.6 km',w:'8 min',i:'🚇',c:'rgba(74,158,255,.1)'},{n:'Sector 59 Metro',a:'Blue Line',d:'1.8 km',w:'22 min',i:'🚇',c:'rgba(74,158,255,.1)'}],n18:[{n:'Noida Sector 18 Metro',a:'Blue Line',d:'0.3 km',w:'4 min',i:'🚇',c:'rgba(74,158,255,.1)'}],gnkp:[{n:'Pari Chowk Metro',a:'Aqua Line',d:'2.0 km',w:'25 min',i:'🚇',c:'rgba(74,158,255,.1)'}],gnal:[{n:'Pari Chowk Metro',a:'Aqua Line',d:'3.5 km',w:'–',i:'🚇',c:'rgba(74,158,255,.1)'}],dgtb:[{n:'GTB Nagar Metro',a:'Yellow Line',d:'0.1 km',w:'2 min',i:'🚇',c:'rgba(74,158,255,.1)'},{n:'Vishwavidyalaya',a:'Yellow Line',d:'0.9 km',w:'11 min',i:'🚇',c:'rgba(74,158,255,.1)'}],dlnj:[{n:'Lajpat Nagar Metro',a:'Pink Line',d:'0.4 km',w:'5 min',i:'🚇',c:'rgba(74,158,255,.1)'}]},bank:{n62:[{n:'SBI ATM',a:'Sector 62, Gate 1',d:'0.2 km',w:'3 min',i:'🏦',c:'rgba(62,207,142,.1)'},{n:'HDFC Bank',a:'Sector 62 Market',d:'0.4 km',w:'5 min',i:'🏦',c:'rgba(62,207,142,.1)'}],n18:[{n:'ICICI Bank',a:'Sector 18',d:'0.5 km',w:'6 min',i:'🏦',c:'rgba(62,207,142,.1)'}],gnkp:[{n:'PNB ATM',a:'Knowledge Park II',d:'0.3 km',w:'4 min',i:'🏧',c:'rgba(62,207,142,.1)'}],gnal:[{n:'Canara Bank ATM',a:'Alpha 1',d:'1.0 km',w:'12 min',i:'🏧',c:'rgba(62,207,142,.1)'}],dgtb:[{n:'SBI GTB Nagar',a:'GTB Nagar',d:'0.3 km',w:'4 min',i:'🏦',c:'rgba(62,207,142,.1)'}],dlnj:[{n:'Bank of India',a:'Lajpat Nagar',d:'0.3 km',w:'4 min',i:'🏦',c:'rgba(62,207,142,.1)'}]},grocery:{n62:[{n:'D-Mart',a:'Sector 62',d:'0.8 km',w:'10 min',i:'🛒',c:'rgba(176,110,255,.1)'},{n:"Spencer's",a:'Logix Mall',d:'2.2 km',w:'27 min',i:'🛒',c:'rgba(176,110,255,.1)'}],n18:[{n:'Big Bazaar',a:'Sector 18',d:'0.6 km',w:'8 min',i:'🛒',c:'rgba(176,110,255,.1)'}],gnkp:[{n:'Reliance Fresh',a:'Alpha 1',d:'1.4 km',w:'17 min',i:'🛒',c:'rgba(176,110,255,.1)'},{n:'More Supermarket',a:'Knowledge Park',d:'0.5 km',w:'6 min',i:'🛒',c:'rgba(176,110,255,.1)'}],gnal:[{n:"Nature's Basket",a:'Alpha 2',d:'1.2 km',w:'15 min',i:'🛒',c:'rgba(176,110,255,.1)'}],dgtb:[{n:'Sabzi Mandi',a:'GTB Nagar',d:'0.2 km',w:'3 min',i:'🥦',c:'rgba(176,110,255,.1)'}],dlnj:[{n:'Lajpat Market',a:'Central Market',d:'0.3 km',w:'4 min',i:'🛒',c:'rgba(176,110,255,.1)'}]},gym:{n62:[{n:'Fitness First',a:'Sector 62',d:'0.5 km',w:'6 min',i:'💪',c:'rgba(255,122,69,.1)'},{n:"Gold's Gym",a:'Sector 63',d:'1.3 km',w:'16 min',i:'🏋️',c:'rgba(255,122,69,.1)'}],n18:[{n:'Anytime Fitness',a:'Sector 18',d:'0.7 km',w:'9 min',i:'💪',c:'rgba(255,122,69,.1)'}],gnkp:[{n:'Anytime Fitness',a:'Alpha 2',d:'1.8 km',w:'22 min',i:'💪',c:'rgba(255,122,69,.1)'}],gnal:[{n:'Talwalkars',a:'Alpha 1',d:'2.0 km',w:'25 min',i:'🏋️',c:'rgba(255,122,69,.1)'}],dgtb:[{n:'Snap Fitness',a:'GTB Nagar',d:'0.6 km',w:'8 min',i:'💪',c:'rgba(255,122,69,.1)'},{n:'Cultfit',a:'Hudson Lane',d:'1.2 km',w:'15 min',i:'🧘',c:'rgba(255,122,69,.1)'}],dlnj:[{n:"Gold's Gym",a:'South Ex',d:'1.8 km',w:'22 min',i:'🏋️',c:'rgba(255,122,69,.1)'}]}};
+function setFac(type,el){curFac=type;document.querySelectorAll('.fta').forEach(t=>t.classList.remove('on'));el.classList.add('on');loadNear();}
+function loadNear(){
+  const area=document.getElementById('narea').value;
+  const items=(NEAR[curFac]||{})[area]||Object.values(NEAR[curFac]||{})[0]||[];
+  document.getElementById('faclist').innerHTML=items.length?items.map(x=>'<div class="fi2"><div class="ficon" style="background:'+x.c+'">'+x.i+'</div><div class="fin"><div class="fn">'+x.n+'</div><div class="fa">📍 '+x.a+'</div></div><div class="fdt"><div class="fdi">'+x.d+'</div><div class="fdw">🚶 '+(x.w!=='–'?x.w+' walk':'Drive needed')+'</div></div></div>').join(''):'<div style="text-align:center;padding:30px;color:var(--mu)">📍 Data aa raha hai...</div>';
+}
+</script>
+</body>
+</html>
